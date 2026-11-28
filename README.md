@@ -1,4 +1,4 @@
-# OrgBrain AI
+# OrgBrain AI 
  
 > AI-powered organizational intelligence platform that transforms company knowledge into a searchable, contextual knowledge system for faster decision-making and collaboration.
   
