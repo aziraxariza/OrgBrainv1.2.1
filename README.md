@@ -168,14 +168,7 @@ Important backend settings include:
 
 The API is versioned under `/api/v1`; endpoint schemas and interactive examples are available in Swagger UI at `/docs`. Main route groups cover authentication, entities, graph analysis, simulation, risk analysis, decision support, and dynamic updates. The service health endpoint is `/health`.
 
-## Current limitations / areas to discuss
-
-This is an evolving project. Review the implementation and tests before claiming production readiness. Areas documented for further work include rate limiting, audit-log writes, Redis-backed simulation caching, broader CRUD coverage, and additional dedicated team/task/settings views. CORS and secrets must be tightened/configured for the intended deployment environment.
-
-## Interview walkthrough
-
-A useful code walkthrough is:
-
+## WorkFlow
 1. `backend/app/main.py` — FastAPI app and route registration.
 2. `backend/app/core/tenancy.py` and `backend/app/core/security.py` — authentication and tenant context.
 3. `backend/app/services/graph_service.py` — graph construction and analysis.
