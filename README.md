@@ -1,206 +1,186 @@
-# OrgBrain AI 
- 
-> AI-powered organizational intelligence platform that transforms company knowledge into a searchable, contextual knowledge system for faster decision-making and collaboration.
-  
-![Python](https://img.shields.io/badge/Python-3.11-blue?style=flat-square\&logo=python)
-![FastAPI](https://img.shields.io/badge/FastAPI-green?style=flat-square\&logo=fastapi)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-blue?style=flat-square\&logo=postgresql)
-![Redis](https://img.shields.io/badge/Redis-red?style=flat-square\&logo=redis)
-![Next.js](https://img.shields.io/badge/Next.js-black?style=flat-square\&logo=next.js)
+# OrgBrain — Execution Intelligence Platform
 
----
+OrgBrain is an AI-assisted organizational execution intelligence platform. It combines an organizational graph, deterministic delivery simulation, risk detection, workload analysis, and evidence-grounded decision support in a Next.js dashboard.
 
-## What it does
+> Interview note: this repository contains the application source and local development setup. Production readiness, deployment, external LLM integrations, and end-to-end behaviour should be evaluated in the target environment; the documentation distinguishes implemented capabilities from planned work.
 
-OrgBrain is an AI-powered platform designed to organize and surface information across an organization.
+## Core capabilities
 
-It provides:
-
-* **Knowledge Management** — centralizes organizational information into a structured knowledge layer
-* **AI-Powered Q&A** — allows users to ask questions and retrieve relevant organizational context
-* **Context-Aware Retrieval** — combines stored knowledge with contextual retrieval to provide more useful answers
-* **Document & Knowledge Processing** — processes organizational information into searchable knowledge
-* **Role-Based Access** — separates access to organizational information based on user permissions
-* **Analytics & Insights** — provides visibility into knowledge usage and organizational activity
-* **Scalable Backend** — asynchronous processing and caching support efficient knowledge operations
-* **Modern Web Interface** — responsive dashboard for interacting with organizational intelligence features
-
----
-
-## Why I built it
-
-Organizations often have valuable information spread across documents, databases, conversations, and internal systems.
-
-The problem isn't only **storing information** — it's being able to quickly find the **right information in the right context**.
-
-OrgBrain was built around the idea of creating a single intelligent layer over organizational knowledge so users can ask questions, discover information, and make decisions without manually searching through multiple sources.
-
----
-
-## Key Features
-
-### 🧠 Intelligent Knowledge Layer
-
-OrgBrain organizes organizational information into a structured knowledge system that can be queried and retrieved based on context.
-
-### 💬 AI-Powered Q&A
-
-Users can interact with organizational knowledge using natural-language questions rather than manually navigating through large amounts of information.
-
-### 🔎 Contextual Retrieval
-
-Relevant information is retrieved before generating responses, allowing the AI layer to work with organization-specific context rather than relying only on general model knowledge.
-
-### 🔐 Access Control
-
-The platform incorporates authentication and authorization so organizational information can be accessed according to user permissions.
-
-### ⚡ Caching & Background Processing
-
-Redis-backed infrastructure and asynchronous processing help handle operations efficiently without blocking the main application flow.
-
-### 📊 Organizational Insights
-
-The platform provides structured views into organizational information and activity through its dashboard.
-
----
+- **Organizational graph:** models employees, teams, projects, tasks, and task dependencies; uses NetworkX for graph analysis.
+- **Execution simulation:** critical-path analysis, delay propagation, capacity checks, and seeded Monte Carlo simulation.
+- **Risk intelligence:** identifies execution drift, bottlenecks, concentrated dependencies, and workload/capacity risks.
+- **Decision support:** evaluates what-if scenarios and resource-allocation recommendations.
+- **Explainability:** uses precomputed application evidence as input to optional Gemini/Groq explanations, with a deterministic fallback when no LLM key is configured.
+- **Dynamic updates:** supports task progress/bulk updates, reassignment, employee capacity, project timeline changes, and refreshed organization snapshots.
+- **Multi-tenant API:** FastAPI endpoints with JWT authentication and tenant-scoped data access.
 
 ## Architecture
 
-```text
-                    User
-                     │
-                     ▼
-              Next.js Frontend
-                     │
-                     ▼
-                FastAPI API
-                     │
-          ┌──────────┼──────────┐
-          ▼          ▼          ▼
-     Auth Layer   AI Layer   Knowledge Layer
-          │          │          │
-          │          ▼          ▼
-          │       LLM / AI   PostgreSQL
-          │                     │
-          └──────────┬──────────┘
-                     ▼
-                   Redis
-                     │
-                     ▼
-             Background Tasks
+```mermaid
+flowchart LR
+    U[User] --> FE[Next.js 14 / React / TypeScript]
+    FE --> API[FastAPI REST API]
+    API --> AUTH[JWT Auth + Tenant Context]
+    API --> SVC[Application Services]
+    SVC --> GRAPH[NetworkX Graph Engine]
+    SVC --> SIM[Simulation + Prediction]
+    SVC --> RISK[Risk + Workload Analysis]
+    SVC --> DEC[Decision + Explainability]
+    SVC --> DB[(PostgreSQL)]
+    SVC -. optional .-> LLM[Gemini / Groq]
+    API -. configured .-> REDIS[(Redis)]
 ```
 
-The architecture separates the presentation, API, business logic, AI, and persistence layers to keep the system modular and maintainable.
-
----
-
-## Tech Stack
-
-| Layer          | Technology                 |
-| -------------- | -------------------------- |
-| Frontend       | Next.js + React            |
-| Styling        | Tailwind CSS               |
-| Backend        | FastAPI + Python           |
-| Database       | PostgreSQL                 |
-| Caching        | Redis                      |
-| AI Layer       | LLM-based services         |
-| Authentication | Token-based authentication |
-| API            | REST                       |
-| Deployment     | Containerized deployment   |
-
----
-
-## Project Structure
+## Repository structure
 
 ```text
-orgbrain/
+.
 ├── backend/
+│   ├── alembic/                 # Database migrations
 │   ├── app/
-│   │   ├── api/
-│   │   ├── models/
-│   │   ├── schemas/
-│   │   └── main.py
+│   │   ├── api/v1/              # Versioned REST routes
+│   │   ├── core/                # JWT security and tenant context
+│   │   ├── models/              # SQLAlchemy entities
+│   │   ├── schemas/             # Pydantic request/response schemas
+│   │   ├── services/            # Graph, simulation, risk, decision, AI logic
+│   │   └── synthetic/           # Deterministic demo data generation
+│   ├── tests/                   # Backend tests
+│   ├── Dockerfile
 │   └── requirements.txt
-│
 ├── frontend/
-│   ├── app/
-│   ├── components/
+│   ├── src/app/                 # Next.js routes and layouts
+│   ├── src/components/          # Reusable dashboard components
+│   ├── src/lib/                 # Typed API client and auth context
+│   ├── Dockerfile
 │   └── package.json
-│
-└── .gitignore
+├── docs/                        # Dynamic update implementation and usage docs
+├── docker-compose.yml
+└── README.md
 ```
 
-> The repository intentionally exposes the core application structure and selected implementation components while keeping deployment configuration, credentials, generated data, and certain internal implementation details private.
+## Local setup (Docker Compose)
 
----
+Prerequisites: Docker Desktop / Docker Engine with the Compose plugin.
 
-## API Overview
+1. Create a local backend environment file:
 
-| Method | Endpoint         | Description                                |
-| ------ | ---------------- | ------------------------------------------ |
-| POST   | `/auth/login`    | Authenticate a user                        |
-| POST   | `/auth/register` | Register a new user                        |
-| GET    | `/health`        | Service health check                       |
-| GET    | `/knowledge`     | Retrieve organizational knowledge          |
-| POST   | `/knowledge`     | Add knowledge                              |
-| POST   | `/chat`          | Ask questions using organizational context |
-| GET    | `/analytics`     | Retrieve organizational insights           |
+   ```bash
+   cp backend/.env.example backend/.env
+   ```
 
----
+2. Create a root `.env` file for Docker Compose interpolation and set a strong local demo password. This is required for synthetic seeding:
 
-## How it works
+   ```dotenv
+   DEMO_ADMIN_EMAIL=admin@havn.local
+   DEMO_ADMIN_PASSWORD=use-a-long-unique-local-password
+   ```
 
-```text
-User Question
-      ↓
-API Request
-      ↓
-Authentication & Authorization
-      ↓
-Knowledge Retrieval
-      ↓
-Context Construction
-      ↓
-AI Processing
-      ↓
-Response
-      ↓
-Frontend
+   Also set a unique `JWT_SECRET` in `backend/.env` before starting the stack.
+
+3. Start the stack:
+
+   ```bash
+   docker compose up --build
+   ```
+
+4. Open the frontend at `http://localhost:3000`. The API and interactive OpenAPI docs are at `http://localhost:8000` and `http://localhost:8000/docs`.
+
+Use the `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD` values you configured to sign in. The seed script exits without creating an account if `DEMO_ADMIN_PASSWORD` is missing.
+
+To stop the stack:
+
+```bash
+docker compose down
 ```
 
-The system separates **retrieval** from **generation**, allowing the AI layer to ground responses in organization-specific information.
+To remove the local database volume too (destructive):
 
----
+```bash
+docker compose down -v
+```
 
-## Engineering Highlights
+## Run components without Docker
 
-* Modular FastAPI backend architecture
-* RESTful API design
-* Relational data modeling with PostgreSQL
-* Redis-based caching and asynchronous processing
-* Authentication and authorization
-* AI-assisted contextual retrieval
-* Component-based Next.js frontend
-* Separation of frontend, backend, persistence, and AI responsibilities
-* Container-friendly architecture
+### Backend
 
----
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+# Configure DATABASE_URL, JWT_SECRET, and (optionally) DEMO_ADMIN_EMAIL/DEMO_ADMIN_PASSWORD
+alembic upgrade head
+python -m app.synthetic.seed
+uvicorn app.main:app --reload
+```
 
-## Future Work
+The backend requires PostgreSQL. Redis is included in the Compose setup; the application can run locally with the configured Redis URL when needed.
 
-* Integration with additional enterprise knowledge sources
-* Improved semantic retrieval
-* Organization-wide knowledge graphs
-* Advanced analytics and reporting
-* Automated knowledge extraction
-* Enterprise integrations
-* More sophisticated AI agents for organizational workflows
+### Frontend
 
----
+```bash
+cd frontend
+npm ci
+# Set NEXT_PUBLIC_API_URL if the API is not running at http://localhost:8000
+npm run dev
+```
 
-## Project Status
+## Tests and build checks
 
-OrgBrain is an ongoing project focused on exploring how AI can be used to build practical organizational intelligence systems.
+Backend tests:
 
-The public repository contains selected project components intended to demonstrate the architecture and engineering approach.
+```bash
+cd backend
+pytest -q
+```
+
+Frontend production build:
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+These commands are provided as reproducible checks; run them in your environment before relying on the results. Docker Compose starts the database, migrates the schema, seeds demo data, and launches both services.
+
+## Environment variables
+
+See `backend/.env.example` and `frontend/.env.local.example`. Never commit `.env`, `.env.local`, access tokens, database dumps, or private keys. Use unique secrets per environment and rotate any credentials that may have been shared outside trusted local development.
+
+Important backend settings include:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection URL |
+| `REDIS_URL` | Redis connection URL |
+| `JWT_SECRET` | Secret used to sign access tokens; replace the example value |
+| `JWT_ALGORITHM` | JWT signing algorithm |
+| `JWT_EXPIRE_MINUTES` | Access-token lifetime |
+| `GEMINI_API_KEY` | Optional Gemini explainability provider |
+| `GROQ_API_KEY` | Optional Groq fallback provider |
+| `DEMO_ADMIN_EMAIL` | Local seeded administrator email |
+| `DEMO_ADMIN_PASSWORD` | Required local seeded administrator password |
+
+## API surface
+
+The API is versioned under `/api/v1`; endpoint schemas and interactive examples are available in Swagger UI at `/docs`. Main route groups cover authentication, entities, graph analysis, simulation, risk analysis, decision support, and dynamic updates. The service health endpoint is `/health`.
+
+## Current limitations / areas to discuss
+
+This is an evolving project. Review the implementation and tests before claiming production readiness. Areas documented for further work include rate limiting, audit-log writes, Redis-backed simulation caching, broader CRUD coverage, and additional dedicated team/task/settings views. CORS and secrets must be tightened/configured for the intended deployment environment.
+
+## Interview walkthrough
+
+A useful code walkthrough is:
+
+1. `backend/app/main.py` — FastAPI app and route registration.
+2. `backend/app/core/tenancy.py` and `backend/app/core/security.py` — authentication and tenant context.
+3. `backend/app/services/graph_service.py` — graph construction and analysis.
+4. `backend/app/services/simulation_service.py` — critical path and simulation logic.
+5. `backend/app/services/risk_service.py` — risk scoring/detection.
+6. `backend/app/services/decision_service.py` — what-if and recommendations.
+7. `frontend/src/lib/api.ts` and `frontend/src/lib/auth-context.tsx` — frontend/backend integration.
+8. `backend/tests/` — examples of expected behaviour.
